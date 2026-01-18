@@ -1,0 +1,68 @@
+services:
+  jupyter:
+    image: jupyter/pyspark-notebook:latest
+    container_name: tp_jupyter
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    environment:
+      # Mot de passe Jupyter (optionnel). Si vide, Jupyter donnera un token dans les logs.
+      #- JUPYTER_TOKEN=${JUPYTER_TOKEN:-}
+      # Pour que PySpark puisse se lancer en local
+      - SPARK_LOCAL_IP=jupyter
+    volumes:
+      - ./work:/home/jovyan/work
+    depends_on:
+      - postgres
+      - mongo
+    networks:
+      - tpnet
+
+  postgres:
+    image: postgres:16
+    container_name: tp_postgres
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-criminalite}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - tpnet
+
+  mongo:
+    image: mongo:7
+    container_name: tp_mongo
+    environment:
+      - MONGO_INITDB_DATABASE=${MONGO_DB:-valeurs_foncieres}
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-mongo}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-mongo}
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - tpnet
+
+  mongo-express:
+    image: mongo-express:1
+    container_name: tp_mongo_express
+    ports:
+      - "${MONGO_EXPRESS_PORT:-8081}:8081"
+    environment:
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=${MONGO_USER:-mongo}
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=${MONGO_PASSWORD:-mongo}
+      - ME_CONFIG_MONGODB_SERVER=mongo
+      - ME_CONFIG_BASICAUTH=false
+    depends_on:
+      - mongo
+    networks:
+      - tpnet
+
+networks:
+  tpnet:
+
+volumes:
+  pgdata:
+  mongodata:
