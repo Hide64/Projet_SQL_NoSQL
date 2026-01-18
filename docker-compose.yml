@@ -11,6 +11,10 @@ services:
       - SPARK_LOCAL_IP=jupyter
     volumes:
       - ./work:/home/jovyan/work
+      - ./requirements.txt:/home/jovyan/requirements.txt
+    command: >
+      bash -lc "pip install -r /home/jovyan/requirements.txt
+      && start-notebook.sh"
     depends_on:
       - postgres
       - mongo
